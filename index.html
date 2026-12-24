@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#3c1828"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="format-detection" content="telephone=no"/>
+  <title>Feliz Natal, Meu Bem! — Com amor, João</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- Fundo romântico mais rosa (sem background-attachment: fixed para iOS Safari!) -->
+  <div class="arena-backdrop" aria-hidden="true"></div>
+  <canvas id="hearts-canvas" class="hearts-canvas" aria-hidden="true"></canvas>
+
+  <!-- Varalzinho delicado de luzinhas rosadas e douradas no topo -->
+  <div class="fairy-lights" aria-hidden="true">
+    <span class="bulb rose"></span>
+    <span class="bulb gold"></span>
+    <span class="bulb blush"></span>
+    <span class="bulb sage"></span>
+    <span class="bulb rose"></span>
+    <span class="bulb gold"></span>
+    <span class="bulb blush"></span>
+    <span class="bulb rose"></span>
+    <span class="bulb sage"></span>
+    <span class="bulb gold"></span>
+  </div>
+
+  <!-- Controles discretos no topo direito (respeita notch/safe-area do iOS) -->
+  <div class="hud-controls">
+    <button id="btn-mute" type="button" class="hud-btn" aria-label="Ligar ou desligar som" title="Som">
+      <span id="mute-icon" aria-hidden="true">🔊</span>
+      <span id="mute-label">Som: ON</span>
+    </button>
+    <button id="btn-replay" type="button" class="hud-btn is-hidden" aria-label="Rever animação">
+      <span aria-hidden="true">↻</span>
+      <span>Rever</span>
+    </button>
+    <button id="btn-skip" type="button" class="hud-btn is-hidden" aria-label="Pular para a carta">
+      <span>Pular →</span>
+    </button>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- ETAPA 1: ARENA WWE EM PIXEL ART                                  -->
+  <!-- ================================================================ -->
+  <main id="arena-view" class="stage-shell">
+    <div class="canvas-frame">
+      <canvas id="arena-canvas" width="320" height="180" aria-label="Animação em pixel art de uma luta natalina estilo WWE onde a mulher de vermelho joga a árvore de Natal na outra, ela chora embaixo da árvore, e a vencedora manda um beijo com coração e entrega uma carta."></canvas>
+
+      <!-- Tela inicial sobre a arena viva (desbloqueia Web Audio no iOS!) -->
+      <div id="start-overlay" class="start-overlay">
+        <div class="start-card">
+          <span class="start-eyebrow">★ Especial de Natal ★</span>
+          <h1 class="start-title">Noite de Luta<br/>&amp; Carinho</h1>
+          <p class="start-hint">Aumente o som para ouvir a arena, o locutor e o jingle de Natal!</p>
+          <button id="btn-start" type="button" class="btn-play">
+            <span class="play-tri" aria-hidden="true">▶</span>
+            <span>Começar show</span>
+          </button>
+          <button id="btn-start-muted" type="button" class="btn-muted-link">assistir sem som</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ação final abaixo da arena (deixa o palco 100% visível) -->
+    <div id="letter-cta" class="letter-cta is-hidden" aria-live="polite">
+      <p class="cta-caption">Você recebeu uma carta de Natal!</p>
+      <button id="btn-open-letter" type="button" class="btn-open-letter">
+        <span aria-hidden="true">💌</span>
+        <span>Abrir carta</span>
+        <span aria-hidden="true">♥</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ================================================================ -->
+  <!-- ETAPA 2: CARTÃO DE NATAL VIRÁVEL (4 PÁGINAS + ADESIVOS VINTAGE)  -->
+  <!-- ================================================================ -->
+  <section id="letter-view" class="letter-view is-hidden" aria-label="Cartão de Natal interativo para o meu bem">
+
+    <!-- Adesivos vintage natalinos flutuando ao redor do cartão (desktop) -->
+    <div class="desk-stickers desk-left" aria-hidden="true">
+      <!-- Laço de veludo rosa/vermelho -->
+      <svg class="v-sticker float-a" style="--r:-12deg" width="84" height="72" viewBox="0 0 84 72">
+        <path d="M42 32 C26 10, 6 14, 12 34 C16 46, 30 42, 42 36 Z" fill="#c93b5b" stroke="#fff6ea" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M42 32 C58 10, 78 14, 72 34 C68 46, 54 42, 42 36 Z" fill="#a82644" stroke="#fff6ea" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M36 38 L22 64 L34 58 L39 67 L44 39 Z" fill="#d94f6e" stroke="#fff6ea" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M48 38 L62 64 L50 58 L45 67 L40 39 Z" fill="#b42d4c" stroke="#fff6ea" stroke-width="3.5" stroke-linejoin="round"/>
+        <ellipse cx="42" cy="35" rx="9" ry="8" fill="#e66782" stroke="#fff6ea" stroke-width="3"/>
+      </svg>
+
+      <!-- Selo postal Correio do Amor -->
+      <div class="postal-sticker float-b" style="--r:8deg">
+        <span>★ NATAL ★</span>
+        <strong>25 DEZ</strong>
+        <small>CORREIO ♥</small>
+      </div>
+
+      <!-- Biscoitinho de gengibre fofo -->
+      <svg class="v-sticker float-c" style="--r:-9deg" width="76" height="84" viewBox="0 0 76 84">
+        <g stroke="#fff6ea" stroke-width="4.5" stroke-linejoin="round" fill="#b67d4c">
+          <circle cx="38" cy="22" r="14"/>
+          <path d="M22 36 C12 36, 10 48, 22 48 L27 48 L24 68 C22 76, 33 78, 36 68 L38 60 L40 68 C43 78, 54 76, 52 68 L49 48 L54 48 C66 48, 64 36, 54 36 Z"/>
+        </g>
+        <circle cx="33" cy="20" r="2.2" fill="#3a2018"/>
+        <circle cx="43" cy="20" r="2.2" fill="#3a2018"/>
+        <circle cx="29" cy="24" r="2.4" fill="#ef879b" opacity="0.8"/>
+        <circle cx="47" cy="24" r="2.4" fill="#ef879b" opacity="0.8"/>
+        <path d="M33 27 Q38 32 43 27" stroke="#fff6ea" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="38" cy="43" r="2.6" fill="#d93f5d"/>
+        <circle cx="38" cy="52" r="2.6" fill="#3e7855"/>
+        <path d="M32 34 L38 38 L44 34 L44 39 L38 38 L32 39 Z" fill="#e65573"/>
+      </svg>
+    </div>
+
+    <div class="desk-stickers desk-right" aria-hidden="true">
+      <!-- Bengala doce com lacinho rosa -->
+      <svg class="v-sticker float-b" style="--r:14deg" width="68" height="88" viewBox="0 0 68 88">
+        <path d="M44 74 L44 28 C44 14, 24 14, 24 28 L24 33" fill="none" stroke="#fff6ea" stroke-width="19" stroke-linecap="round"/>
+        <path d="M44 74 L44 28 C44 14, 24 14, 24 28 L24 33" fill="none" stroke="#fcf4e6" stroke-width="11" stroke-linecap="round"/>
+        <path d="M44 74 L44 28 C44 14, 24 14, 24 28 L24 33" fill="none" stroke="#c93656" stroke-width="11" stroke-dasharray="7 8" stroke-linecap="round"/>
+        <ellipse cx="44" cy="44" rx="10" ry="6" fill="#f0829a" stroke="#fff6ea" stroke-width="2.5"/>
+        <circle cx="44" cy="44" r="3" fill="#b8294a"/>
+      </svg>
+
+      <!-- Azevinho vintage com frutinhas rosadas -->
+      <svg class="v-sticker float-a" style="--r:-10deg" width="84" height="72" viewBox="0 0 84 72">
+        <path d="M42 36 C28 14, 12 18, 12 36 C24 38, 32 40, 42 36 Z" fill="#3a7251" stroke="#fff6ea" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M42 36 C56 14, 72 18, 72 36 C60 38, 52 40, 42 36 Z" fill="#2d5a40" stroke="#fff6ea" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M42 36 C32 52, 34 62, 42 64 C50 62, 52 52, 42 36 Z" fill="#4f8b67" stroke="#fff6ea" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="36" cy="34" r="6" fill="#d93857" stroke="#fff6ea" stroke-width="2.5"/>
+        <circle cx="48" cy="34" r="6" fill="#b82342" stroke="#fff6ea" stroke-width="2.5"/>
+        <circle cx="42" cy="26" r="6" fill="#ef6b86" stroke="#fff6ea" stroke-width="2.5"/>
+      </svg>
+
+      <!-- Botinha de Natal vintage -->
+      <svg class="v-sticker float-c" style="--r:9deg" width="72" height="84" viewBox="0 0 72 84">
+        <path d="M26 20 L48 20 L48 54 C48 64, 58 66, 56 74 C52 80, 32 76, 26 70 L26 20 Z" fill="#b8294a" stroke="#fff6ea" stroke-width="4.5" stroke-linejoin="round"/>
+        <rect x="22" y="12" width="30" height="12" rx="5" fill="#fbf3e6" stroke="#e4bc69" stroke-width="2"/>
+        <circle cx="37" cy="40" r="4" fill="#f7d279"/>
+        <path d="M37 46 L42 54 L32 54 Z" fill="#3a7251"/>
+      </svg>
+    </div>
+
+    <div class="card-book-shell">
+
+      <!-- Barra superior discreta -->
+      <div class="letter-topbar">
+        <button id="btn-back-arena" type="button" class="btn-pill-soft">
+          <span aria-hidden="true">←</span>
+          <span>Rever luta</span>
+        </button>
+        <div class="page-counter" id="page-counter">Página 1 de 4</div>
+      </div>
+
+      <!-- Palco das 4 páginas viráveis -->
+      <div class="book-stage" id="book-stage">
+
+        <!-- Adesivos fofos colados nos cantinhos do cartão (visíveis no celular também!) -->
+        <svg class="corner-sticker cs-tl" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 32 C18 10, 6 16, 8 34 C18 36, 26 36, 32 32 Z" fill="#3a7251" stroke="#fff6ea" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M32 32 C46 10, 58 16, 56 34 C46 36, 38 36, 32 32 Z" fill="#2d5a40" stroke="#fff6ea" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="28" cy="30" r="5" fill="#d93857" stroke="#fff6ea" stroke-width="2"/>
+          <circle cx="37" cy="30" r="5" fill="#b82342" stroke="#fff6ea" stroke-width="2"/>
+          <circle cx="32" cy="23" r="5" fill="#f06e89" stroke="#fff6ea" stroke-width="2"/>
+        </svg>
+
+        <svg class="corner-sticker cs-tr" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 6 L37 24 L56 26 L41 38 L46 56 L32 45 L18 56 L23 38 L8 26 L27 24 Z" fill="#f0c766" stroke="#fff6ea" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="32" cy="33" r="5" fill="#fff8de"/>
+        </svg>
+
+        <!-- =================== PÁGINA 1: CAPA (FRENTE) =================== -->
+        <article class="card-page is-active" data-page="0" aria-label="Página 1: Capa do cartão">
+          <div class="cover-mat">
+            <div class="cover-inner">
+              <div class="cover-stitch" aria-hidden="true"></div>
+
+              <!-- Laço vintage no topo da capa -->
+              <svg class="cover-bow" width="110" height="68" viewBox="0 0 110 68" aria-hidden="true">
+                <path d="M55 28 C34 4, 8 10, 16 36 C22 50, 40 44, 55 34 Z" fill="#cf4062" stroke="#fff5ea" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M55 28 C76 4, 102 10, 94 36 C88 50, 70 44, 55 34 Z" fill="#ad2949" stroke="#fff5ea" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M48 36 L34 62 L46 55 L52 64 L57 38 Z" fill="#e25d7d" stroke="#fff5ea" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M62 36 L76 62 L64 55 L58 64 L53 38 Z" fill="#b82f50" stroke="#fff5ea" stroke-width="3.5" stroke-linejoin="round"/>
+                <ellipse cx="55" cy="33" rx="11" ry="9" fill="#f0829c" stroke="#fff5ea" stroke-width="3"/>
+              </svg>
+
+              <div class="header-ribbon">
+                <span>De: João</span>
+                <span aria-hidden="true">♥</span>
+                <span>Para: meu Felipo</span>
+              </div>
+
+              <span class="cover-eyebrow">★ 25 de Dezembro • 2026 ★</span>
+              <h1 class="cover-title">
+                Feliz Natal,
+                <span>Meu Bem!</span>
+              </h1>
+              <p class="cover-subtitle">
+                sem cadeiradas, sem árvore voadora — só um cartãozinho cheio de amor feito pra você virar página por página ♥
+              </p>
+
+              <!-- Carimbos vintage fofos na capa -->
+              <div class="cover-seals" aria-hidden="true">
+                <span class="seal-pill">♥ campeão do meu coração</span>
+                <span class="seal-wax">♥</span>
+                <span class="seal-pill">✉ edição especial</span>
+              </div>
+
+              <button type="button" class="btn-turn-cover js-next-page">
+                <span>Virar página</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- =================== PÁGINA 2: MENSAGEM =================== -->
+        <article class="card-page" data-page="1" aria-label="Página 2: Mensagem de Natal">
+          <div class="letter-card">
+            <div class="letter-paper">
+              <div class="page-mini-tag">Página 2 • Minha carta pra você</div>
+
+              <header class="letter-header">
+                <div class="ring-divider" aria-hidden="true">
+                  <span class="rd-line"></span>
+                  <span class="rd-badge">✦ do meu coração pro seu ✦</span>
+                  <span class="rd-line"></span>
+                </div>
+                <h2 class="letter-title">Meu Felipo,</h2>
+              </header>
+
+              <div class="letter-body">
+                <span class="drop-quote" aria-hidden="true">“</span>
+                <p>
+                  Meu bem, quero antes de tudo te desejar um feliz natal, sei que esse ano não foi tão bom quanto poderia ter sido pra você, mas existem diversas coisas pra se orgulhar, tipo poxa, quem mais dança com a luiza sonza sabe?
+                </p>
+                <p>
+                  Enfim, quero aproveitar o espírito natalino pra pedir desculpas por todas as faltas que tenho com você, por não conseguir ir até aí, por exemplo, por ser meio estourado e essas coisas, assumo meus erros e te peço as mais sinceras desculpas.
+                </p>
+                <p>
+                  Também quero reforçar que quero <strong>MUITO</strong> algo contigo, para mim você é uma pessoa incrível, a melhor que eu já tive a felicidade de ter, no meu sonho a gente passa o natal do ano que vem junto, você sabe de trás pra frente isso, mas eu amo você e quero muito que demos certo.
+                </p>
+                <p>
+                  Termino falando o quanto você é incrível, e que você merece as melhores coisas desse mundo, o seu trabalho vai vim logo, com toda a certeza, e saiba que independente de qualquer coisa, eu sempre vou querer estar ao seu lado, torcendo pelo seu sucesso. Obrigado por tudo, meu felipo.
+                </p>
+                <div class="inline-sign">com amor, João &lt;3</div>
+              </div>
+
+              <!-- Mini adesivo postal no rodapé da folha -->
+              <div class="paper-sticker-row" aria-hidden="true">
+                <span class="mini-stamp">★ LUÍSA SONZA? CHIQUE! ★</span>
+                <span class="mini-heart">♥ ♥ ♥</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- =================== PÁGINA 3: NOSSAS 3 FOTOS =================== -->
+        <article class="card-page" data-page="2" aria-label="Página 3: Nossas 3 fotos">
+          <div class="letter-card">
+            <div class="letter-paper">
+              <div class="page-mini-tag">Página 3 • Nossos registros</div>
+
+              <div class="photos-heading">
+                <span class="section-pill">álbum de natal</span>
+                <h2 class="section-title">Os momentos que eu guardo com todo carinho</h2>
+              </div>
+
+              <div class="polaroid-grid">
+                <!-- Foto 1 (girada certinha com a data 10 11 '26) -->
+                <figure class="polaroid tilt-l js-zoom"
+                        data-src="assets/fotos/foto1-registros.jpg"
+                        data-caption="os nossos unicos registros juntos">
+                  <div class="washi rose" aria-hidden="true"></div>
+                  <span class="date-stamp" aria-hidden="true">10·11·26</span>
+                  <div class="photo-box">
+                    <img src="assets/fotos/foto1-registros.jpg"
+                         alt="Nós dois deitados bem pertinho olhando para a câmera em 10/11/2026"
+                         style="object-position: 50% 42%;"/>
+                  </div>
+                  <figcaption>os nossos unicos registros juntos</figcaption>
+                  <span class="tap-hint">toque para ampliar</span>
+                </figure>
+
+                <!-- Foto 2 -->
+                <figure class="polaroid tilt-r js-zoom"
+                        data-src="assets/fotos/foto2-feliz.jpg"
+                        data-caption="sou mais feliz ao seu lado">
+                  <div class="washi sage" aria-hidden="true"></div>
+                  <div class="photo-box">
+                    <img src="assets/fotos/foto2-feliz.jpg"
+                         alt="Nós dois deitados sorrindo juntos"
+                         style="object-position: 50% 38%;"/>
+                  </div>
+                  <figcaption>sou mais feliz ao seu lado</figcaption>
+                  <span class="tap-hint">toque para ampliar</span>
+                </figure>
+
+                <!-- Foto 3 (destaque panorâmico) -->
+                <figure class="polaroid wide tilt-soft js-zoom"
+                        data-src="assets/fotos/foto3-dormindo.jpg"
+                        data-caption="saudades de sentir vc dormindo">
+                  <div class="washi gold" aria-hidden="true"></div>
+                  <div class="photo-box wide-box">
+                    <img src="assets/fotos/foto3-dormindo.jpg"
+                         alt="Você de olhos fechados dormindo enquanto eu faço careta sorrindo atrás"
+                         style="object-position: 50% 36%;"/>
+                  </div>
+                  <figcaption>saudades de sentir vc dormindo</figcaption>
+                  <span class="tap-hint">toque para ampliar</span>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- =================== PÁGINA 4: CONTRACAPA (ABRAÇO PIXEL ART) =================== -->
+        <article class="card-page" data-page="3" aria-label="Página 4: Contracapa com abraço em pixel art">
+          <div class="backcover-card">
+            <div class="backcover-inner">
+              <div class="page-mini-tag light">Contracapa • Fim do combate</div>
+              <span class="backcover-eyebrow">★ Feliz Natal &amp; um 2027 incrível ★</span>
+              <h2 class="backcover-title">Porque no fim, tudo volta pro abraço</h2>
+
+              <div class="hug-frame">
+                <canvas id="hug-canvas" width="160" height="100" aria-label="Animação em pixel art das duas lutadoras de Natal se abraçando perto da árvore iluminada com corações flutuando."></canvas>
+              </div>
+
+              <p class="backcover-note">
+                Que no Natal do ano que vem a gente esteja exatamente assim — juntinhos, rindo e celebrando todas as suas vitórias.
+              </p>
+
+              <div class="backcover-sign">com amor, João &lt;3</div>
+              <div class="backcover-date">25 de Dezembro de 2026</div>
+
+              <div class="backcover-actions">
+                <button id="btn-hearts" type="button" class="btn-backcover-primary">
+                  <span aria-hidden="true">♥</span>
+                  <span>Mandar mais amor</span>
+                </button>
+                <button type="button" class="btn-backcover-secondary js-go-cover">
+                  <span aria-hidden="true">↺</span>
+                  <span>Voltar pra capa</span>
+                </button>
+                <button id="btn-footer-replay" type="button" class="btn-backcover-secondary">
+                  <span aria-hidden="true">↻</span>
+                  <span>Rever a luta</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Barra de navegação do cartão (anterior / pontinhos / próxima) -->
+      <nav class="page-nav" aria-label="Navegação entre páginas do cartão">
+        <button id="btn-prev-page" type="button" class="nav-arrow-btn" aria-label="Página anterior">
+          <span aria-hidden="true">←</span>
+          <span>Anterior</span>
+        </button>
+
+        <div class="page-dots" role="tablist" aria-label="Selecionar página">
+          <button type="button" class="p-dot is-active" data-target="0" role="tab" aria-selected="true" aria-label="Capa"></button>
+          <button type="button" class="p-dot" data-target="1" role="tab" aria-selected="false" aria-label="Mensagem"></button>
+          <button type="button" class="p-dot" data-target="2" role="tab" aria-selected="false" aria-label="Fotos"></button>
+          <button type="button" class="p-dot" data-target="3" role="tab" aria-selected="false" aria-label="Contracapa"></button>
+        </div>
+
+        <button id="btn-next-page" type="button" class="nav-arrow-btn primary" aria-label="Próxima página">
+          <span id="next-label">Virar</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </nav>
+      <p class="swipe-hint">dica: clique nas setas ou deslize para o lado para virar a página</p>
+
+      <!-- Adesivos extras no rodapé (visíveis no celular também!) -->
+      <div class="bottom-sticker-row" aria-hidden="true">
+        <svg width="46" height="40" viewBox="0 0 84 72">
+          <path d="M42 32 C26 10, 6 14, 12 34 C16 46, 30 42, 42 36 Z" fill="#cf4062" stroke="#fff6ea" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M42 32 C58 10, 78 14, 72 34 C68 46, 54 42, 42 36 Z" fill="#ad2949" stroke="#fff6ea" stroke-width="5" stroke-linejoin="round"/>
+          <ellipse cx="42" cy="35" rx="9" ry="8" fill="#f0829c" stroke="#fff6ea" stroke-width="3"/>
+        </svg>
+        <span class="footer-mini-stamp">★ FEITO COM AMOR • 2026 ★</span>
+        <svg width="46" height="40" viewBox="0 0 84 72">
+          <path d="M42 36 C28 14, 12 18, 12 36 C24 38, 32 40, 42 36 Z" fill="#3a7251" stroke="#fff6ea" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M42 36 C56 14, 72 18, 72 36 C60 38, 52 40, 42 36 Z" fill="#2d5a40" stroke="#fff6ea" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="36" cy="34" r="6" fill="#d93857" stroke="#fff6ea" stroke-width="2.5"/>
+          <circle cx="48" cy="34" r="6" fill="#b82342" stroke="#fff6ea" stroke-width="2.5"/>
+          <circle cx="42" cy="26" r="6" fill="#ef6b86" stroke="#fff6ea" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Lightbox (ampliar fotos com toque/swipe no iOS) -->
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <div class="lightbox-card">
+      <button id="lb-close" type="button" class="lb-close" aria-label="Fechar">×</button>
+      <button id="lb-prev" type="button" class="lb-nav lb-prev" aria-label="Foto anterior">‹</button>
+      <img id="lb-img" class="lightbox-img" src="" alt=""/>
+      <button id="lb-next" type="button" class="lb-nav lb-next" aria-label="Próxima foto">›</button>
+      <p id="lb-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="js/fatality-data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/hug.js"></script>
+  <script src="js/letter.js"></script>
+  <script src="js/arena.js"></script>
+</body>
+</html>
